@@ -197,6 +197,12 @@ h1 {
   font-size: 0.85em;
   color: #ffaa33;
 }
+.retry-prompt {
+  margin-top: 10px;
+  font-size: 0.8em;
+  color: #ffaa33;
+}
+.btn:disabled { opacity: 0.4; }
 </style>
 </head>
 <body>
@@ -242,8 +248,12 @@ h1 {
       <div id="hint-area"></div>
       <div id="result-area"></div>
       <div class="btn-row" id="btn-answer">
-        <button class="btn btn-hint" onclick="showHint()">ヒント</button>
+        <button class="btn btn-hint" id="btn-hint" onclick="showHint()">ヒント</button>
         <button class="btn btn-primary" onclick="submitAnswer()">回答</button>
+      </div>
+      <div class="btn-row" id="btn-help" style="margin-top:4px">
+        <button class="btn btn-secondary" id="btn-first" onclick="showFirstWords()">最初の単語</button>
+        <button class="btn btn-secondary" id="btn-give-up" onclick="giveUp()">答えを見る</button>
       </div>
       <div class="btn-row" id="btn-next" style="display:none">
         <button class="btn btn-primary" onclick="nextQuestion()">次の問題</button>
@@ -379,6 +389,7 @@ let currentQ = null;
 let currentCat = null;
 let mode = 'random'; // 'random', 'category', 'review'
 let hintShown = false;
+let firstWordsShown = 0;
 
 function loadState() {
   try {
@@ -431,6 +442,7 @@ function showQuestion() {
   }
   currentQ = q;
   hintShown = false;
+  firstWordsShown = 0;
   document.getElementById('q-category').textContent = currentCat.name;
   document.getElementById('q-type').textContent = q.type === 'translate' ? '英訳' : '穴埋め';
   document.getElementById('q-prompt').textContent = q.prompt;
@@ -438,7 +450,9 @@ function showQuestion() {
   document.getElementById('hint-area').innerHTML = '';
   document.getElementById('result-area').innerHTML = '';
   document.getElementById('btn-answer').style.display = 'flex';
+  document.getElementById('btn-help').style.display = 'flex';
   document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('answer-input').disabled = false;
   document.getElementById('answer-input').focus();
 }
 
@@ -447,6 +461,46 @@ function showHint() {
   hintShown = true;
   document.getElementById('hint-area').innerHTML =
     '<div class="hint-box">' + currentQ.hint + '</div>';
+}
+
+function showFirstWords() {
+  if (!currentQ) return;
+  const words = currentQ.answer.split(' ');
+  firstWordsShown = Math.min(firstWordsShown + 1, words.length);
+  const shown = words.slice(0, firstWordsShown).join(' ');
+  const blanks = words.slice(firstWordsShown).map(() => '___').join(' ');
+  const display = shown + (blanks ? ' ' + blanks : '');
+  document.getElementById('hint-area').innerHTML =
+    '<div class="hint-box">&#x1F4A1; ' + display + '</div>';
+  // If all words shown, it's basically giving up
+  if (firstWordsShown >= words.length) {
+    document.getElementById('btn-first').disabled = true;
+  }
+}
+
+function giveUp() {
+  if (!currentQ) return;
+  // Count as wrong
+  state.total++;
+  state.streak = 0;
+  if (!state.wrong.includes(currentQ.id)) state.wrong.push(currentQ.id);
+  const cid = currentCat.id;
+  if (!state.catStats[cid]) state.catStats[cid] = { total: 0, correct: 0 };
+  state.catStats[cid].total++;
+  saveState();
+  updateStats();
+
+  document.getElementById('result-area').innerHTML = `
+    <div class="result result-wrong">
+      <div class="result-icon">&#x1F4D6; 答え</div>
+      <div class="result-answer">${currentQ.answer}</div>
+      <div class="result-explanation">${currentQ.explanation}</div>
+      <div class="retry-prompt">復習リストに追加しました</div>
+    </div>`;
+  document.getElementById('btn-answer').style.display = 'none';
+  document.getElementById('btn-help').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'flex';
+  document.getElementById('answer-input').disabled = true;
 }
 
 function submitAnswer() {
@@ -461,14 +515,12 @@ function submitAnswer() {
     state.correct++;
     state.streak++;
     if (state.streak > state.maxStreak) state.maxStreak = state.streak;
-    // Remove from wrong if present
     state.wrong = state.wrong.filter(id => id !== currentQ.id);
   } else {
     state.streak = 0;
     if (!state.wrong.includes(currentQ.id)) state.wrong.push(currentQ.id);
   }
 
-  // Category stats
   const cid = currentCat.id;
   if (!state.catStats[cid]) state.catStats[cid] = { total: 0, correct: 0 };
   state.catStats[cid].total++;
@@ -494,7 +546,9 @@ function submitAnswer() {
   }
 
   document.getElementById('btn-answer').style.display = 'none';
+  document.getElementById('btn-help').style.display = 'none';
   document.getElementById('btn-next').style.display = 'flex';
+  document.getElementById('answer-input').disabled = true;
 }
 
 function nextQuestion() { showQuestion(); }
