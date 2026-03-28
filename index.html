@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中学英文法ドリル</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0a0a1a;
+  color: #e0e0e0;
+  min-height: 100vh;
+  padding: 16px;
+}
+.container { max-width: 480px; margin: 0 auto; }
+h1 {
+  text-align: center;
+  font-size: 1.4em;
+  margin-bottom: 16px;
+  color: #7eb8ff;
+}
+.stats-bar {
+  display: flex;
+  justify-content: space-between;
+  background: #1a1a2e;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 0.85em;
+}
+.stats-bar .stat { text-align: center; }
+.stats-bar .stat-num { font-size: 1.3em; font-weight: bold; color: #7eb8ff; }
+.stats-bar .stat-label { color: #888; font-size: 0.8em; }
+
+/* Category Select */
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.cat-btn {
+  background: #1a1a2e;
+  border: 1px solid #2a2a4e;
+  border-radius: 10px;
+  padding: 12px 8px;
+  color: #e0e0e0;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.cat-btn:active, .cat-btn.active {
+  background: #2a3a5e;
+  border-color: #7eb8ff;
+}
+.cat-btn .cat-score {
+  font-size: 0.7em;
+  color: #888;
+  margin-top: 4px;
+}
+
+/* Question Card */
+.card {
+  background: #1a1a2e;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-category {
+  display: inline-block;
+  background: #2a3a5e;
+  color: #7eb8ff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75em;
+  margin-bottom: 12px;
+}
+.card-type {
+  display: inline-block;
+  background: #3a2a4e;
+  color: #b88eff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.7em;
+  margin-bottom: 12px;
+  margin-left: 6px;
+}
+.card-prompt {
+  font-size: 1.15em;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.answer-input {
+  width: 100%;
+  background: #0a0a1a;
+  border: 2px solid #2a2a4e;
+  border-radius: 12px;
+  padding: 14px;
+  color: #e0e0e0;
+  font-size: 1em;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.answer-input:focus { border-color: #7eb8ff; }
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary { background: #3a6aff; color: #fff; }
+.btn-primary:active { background: #2a5ae0; }
+.btn-secondary { background: #2a2a4e; color: #aaa; }
+.btn-secondary:active { background: #3a3a5e; }
+.btn-hint { background: #4a3a1e; color: #ffcc55; }
+.btn-hint:active { background: #5a4a2e; }
+
+/* Result */
+.result {
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.result-correct {
+  background: #1a3a1a;
+  border: 1px solid #2a5a2a;
+}
+.result-wrong {
+  background: #3a1a1a;
+  border: 1px solid #5a2a2a;
+}
+.result-icon { font-size: 1.3em; }
+.result-answer {
+  margin-top: 8px;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 0.95em;
+}
+.result-explanation {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #bbb;
+  line-height: 1.7;
+}
+.hint-box {
+  background: #2a2a1a;
+  border: 1px solid #4a4a2a;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #ddcc88;
+}
+
+/* Menu buttons */
+.menu-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.menu-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #2a2a4e;
+  background: #1a1a2e;
+  color: #aaa;
+  border-radius: 10px;
+  font-size: 0.85em;
+  cursor: pointer;
+  text-align: center;
+}
+.menu-btn:active { background: #2a2a4e; }
+.menu-btn.active { border-color: #7eb8ff; color: #7eb8ff; }
+
+/* Screen transitions */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Streak */
+.streak {
+  text-align: center;
+  padding: 8px;
+  font-size: 0.85em;
+  color: #ffaa33;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>中学英文法ドリル</h1>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">回答数</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-correct">0</div>
+      <div class="stat-label">正解</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-rate">--%</div>
+      <div class="stat-label">正答率</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-streak">0</div>
+      <div class="stat-label">連続正解</div>
+    </div>
+  </div>
+
+  <div class="menu-row">
+    <div class="menu-btn active" onclick="showScreen('quiz')">問題</div>
+    <div class="menu-btn" onclick="showScreen('categories')">カテゴリ</div>
+    <div class="menu-btn" onclick="showScreen('review')">復習 (<span id="review-count">0</span>)</div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="screen active" id="screen-quiz">
+    <div class="card" id="question-card">
+      <div>
+        <span class="card-category" id="q-category"></span>
+        <span class="card-type" id="q-type"></span>
+      </div>
+      <div class="card-prompt" id="q-prompt"></div>
+      <input class="answer-input" id="answer-input" type="text" placeholder="英語で回答..."
+        autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div id="hint-area"></div>
+      <div id="result-area"></div>
+      <div class="btn-row" id="btn-answer">
+        <button class="btn btn-hint" onclick="showHint()">ヒント</button>
+        <button class="btn btn-primary" onclick="submitAnswer()">回答</button>
+      </div>
+      <div class="btn-row" id="btn-next" style="display:none">
+        <button class="btn btn-primary" onclick="nextQuestion()">次の問題</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories Screen -->
+  <div class="screen" id="screen-categories">
+    <div class="category-grid" id="category-grid"></div>
+  </div>
+
+  <!-- Review Screen -->
+  <div class="screen" id="screen-review">
+    <div class="card" id="review-card">
+      <p id="review-empty" style="text-align:center;color:#888;padding:40px 0;">
+        間違えた問題はまだありません
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Questions data embedded
+const DATA = {
+  "categories": [
+    {
+      "id": "be_verb", "name": "be動詞",
+      "questions": [
+        {"id":"be01","type":"translate","prompt":"私は学生です。","answer":"I am a student.","accept":["I'm a student."],"hint":"be動詞: I → am","explanation":"「私は〜です」は「I am ~」。短縮形 I'm も正解です。"},
+        {"id":"be02","type":"translate","prompt":"彼女は先生ですか？","answer":"Is she a teacher?","accept":[],"hint":"疑問文はbe動詞を主語の前に","explanation":"be動詞の疑問文は「Be動詞 + 主語 ~?」の語順になります。"},
+        {"id":"be03","type":"translate","prompt":"彼らは忙しくない。","answer":"They are not busy.","accept":["They aren't busy.","They're not busy."],"hint":"否定文はbe動詞の後に not","explanation":"be動詞の否定文は「主語 + be動詞 + not ~」。aren't は are not の短縮形です。"},
+        {"id":"be04","type":"fill","prompt":"My sister ___ a nurse. (be動詞を入れてください)","answer":"is","accept":[],"hint":"My sister は三人称単数","explanation":"三人称単数の主語には is を使います。My sister = She と同じ扱いです。"},
+        {"id":"be05","type":"translate","prompt":"これらは私の本です。","answer":"These are my books.","accept":[],"hint":"These は複数形 → are","explanation":"These（これら）は複数なので be動詞は are を使います。"}
+      ]
+    },
+    {
+      "id": "general_verb", "name": "一般動詞",
+      "questions": [
+        {"id":"gv01","type":"translate","prompt":"私は毎日英語を勉強します。","answer":"I study English every day.","accept":[],"hint":"一般動詞の肯定文: 主語 + 動詞 + 目的語","explanation":"一般動詞の文は「主語 + 動詞 + 目的語」の語順です。"},
+        {"id":"gv02","type":"translate","prompt":"彼はサッカーをしますか？","answer":"Does he play soccer?","accept":["Does he play football?"],"hint":"三人称単数の疑問文は Does を使う","explanation":"三人称単数の疑問文は「Does + 主語 + 動詞の原形 ~?」。"},
+        {"id":"gv03","type":"translate","prompt":"私たちはテレビを見ない。","answer":"We do not watch TV.","accept":["We don't watch TV.","We do not watch television.","We don't watch television."],"hint":"否定文は do not (don't) + 動詞の原形","explanation":"一般動詞の否定文は「主語 + do not + 動詞の原形」。"},
+        {"id":"gv04","type":"fill","prompt":"She ___ English very well. (speak を正しい形にしてください)","answer":"speaks","accept":[],"hint":"三人称単数現在の s","explanation":"主語が三人称単数（She）の時、一般動詞に s をつけます。"},
+        {"id":"gv05","type":"translate","prompt":"あなたは何を食べますか？","answer":"What do you eat?","accept":["What do you have?"],"hint":"疑問詞 + do + 主語 + 動詞の原形?","explanation":"疑問詞を使う疑問文は「疑問詞 + do/does + 主語 + 動詞の原形?」の語順です。"}
+      ]
+    },
+    {
+      "id": "tense", "name": "時制",
+      "questions": [
+        {"id":"te01","type":"translate","prompt":"私は昨日公園に行きました。","answer":"I went to the park yesterday.","accept":[],"hint":"go の過去形は went","explanation":"go は不規則動詞で、過去形は went です。"},
+        {"id":"te02","type":"translate","prompt":"彼女は明日東京に行くでしょう。","answer":"She will go to Tokyo tomorrow.","accept":["She is going to go to Tokyo tomorrow.","She'll go to Tokyo tomorrow."],"hint":"未来形: will + 動詞の原形","explanation":"未来を表すには「will + 動詞の原形」または「be going to + 動詞の原形」を使います。"},
+        {"id":"te03","type":"translate","prompt":"彼は先週テニスをしませんでした。","answer":"He did not play tennis last week.","accept":["He didn't play tennis last week."],"hint":"過去の否定文: did not + 動詞の原形","explanation":"過去形の否定文は「主語 + did not + 動詞の原形」。動詞は原形に戻ります。"},
+        {"id":"te04","type":"fill","prompt":"I ___ a letter yesterday. (write を正しい形にしてください)","answer":"wrote","accept":[],"hint":"write の過去形は？","explanation":"write は不規則動詞で、過去形は wrote です。"},
+        {"id":"te05","type":"translate","prompt":"あなたは昨日何をしましたか？","answer":"What did you do yesterday?","accept":[],"hint":"過去の疑問文: 疑問詞 + did + 主語 + 動詞の原形?","explanation":"過去形の疑問文は「疑問詞 + did + 主語 + 動詞の原形?」。"}
+      ]
+    },
+    {
+      "id": "progressive", "name": "進行形",
+      "questions": [
+        {"id":"pr01","type":"translate","prompt":"彼女は今、本を読んでいます。","answer":"She is reading a book now.","accept":["She's reading a book now."],"hint":"現在進行形: be動詞 + ~ing","explanation":"現在進行形は「主語 + be動詞 + 動詞のing形」で「今〜している」を表します。"},
+        {"id":"pr02","type":"translate","prompt":"彼らはその時サッカーをしていました。","answer":"They were playing soccer at that time.","accept":["They were playing football at that time."],"hint":"過去進行形: was/were + ~ing","explanation":"過去進行形は「主語 + was/were + 動詞のing形」で「〜していた」を表します。"},
+        {"id":"pr03","type":"fill","prompt":"He ___ ___ TV when I called him. (watch を過去進行形にしてください)","answer":"was watching","accept":[],"hint":"He → was","explanation":"He は三人称単数なので was を使い、watch に ing をつけます。"},
+        {"id":"pr04","type":"translate","prompt":"あなたは何をしているのですか？","answer":"What are you doing?","accept":[],"hint":"疑問詞 + be動詞 + 主語 + ~ing?","explanation":"進行形の疑問文は「疑問詞 + be動詞 + 主語 + ~ing?」の語順です。"},
+        {"id":"pr05","type":"translate","prompt":"私は今、音楽を聴いていません。","answer":"I am not listening to music now.","accept":["I'm not listening to music now."],"hint":"否定の進行形: be動詞 + not + ~ing","explanation":"進行形の否定文は「主語 + be動詞 + not + ~ing」。listen to ~ で「〜を聴く」。"}
+      ]
+    },
+    {
+      "id": "modal", "name": "助動詞",
+      "questions": [
+        {"id":"mo01","type":"translate","prompt":"私は泳ぐことができます。","answer":"I can swim.","accept":[],"hint":"can + 動詞の原形","explanation":"can は「〜できる」を表す助動詞。後ろは必ず動詞の原形が来ます。"},
+        {"id":"mo02","type":"translate","prompt":"あなたはもっと勉強しなければなりません。","answer":"You must study more.","accept":["You have to study more."],"hint":"must / have to = 〜しなければならない","explanation":"must は「〜しなければならない」。have to も同じ意味で使えます。"},
+        {"id":"mo03","type":"translate","prompt":"ここで写真を撮ってもいいですか？","answer":"May I take a picture here?","accept":["Can I take a picture here?","May I take a photo here?","Can I take a photo here?"],"hint":"May I ~? = 〜してもいいですか？","explanation":"許可を求める時は「May I ~?」や「Can I ~?」を使います。"},
+        {"id":"mo04","type":"translate","prompt":"彼女はピアノを弾くことができませんでした。","answer":"She could not play the piano.","accept":["She couldn't play the piano."],"hint":"could not = can の過去形の否定","explanation":"can の過去形は could。否定形は could not (couldn't)。"},
+        {"id":"mo05","type":"fill","prompt":"You ___ not run in the hallway. (〜してはいけない)","answer":"must","accept":[],"hint":"must not = 〜してはいけない（禁止）","explanation":"must not は「〜してはいけない」という禁止を表します。"}
+      ]
+    },
+    {
+      "id": "comparison", "name": "比較",
+      "questions": [
+        {"id":"co01","type":"translate","prompt":"彼は私より背が高い。","answer":"He is taller than me.","accept":["He is taller than I.","He's taller than me."],"hint":"比較級: ~er than ...","explanation":"比較級は「形容詞 + er + than ~」。tall → taller"},
+        {"id":"co02","type":"translate","prompt":"この本はあの本よりおもしろい。","answer":"This book is more interesting than that book.","accept":["This book is more interesting than that one."],"hint":"長い形容詞は more + 形容詞","explanation":"音節の多い形容詞は more を前に置いて比較級を作ります。"},
+        {"id":"co03","type":"translate","prompt":"彼女はクラスで一番上手に歌う。","answer":"She sings the best in her class.","accept":["She sings best in her class."],"hint":"最上級: the + ~est / the most ~","explanation":"well の最上級は best。最上級には the をつけます。"},
+        {"id":"co04","type":"fill","prompt":"Mt. Fuji is the ___ mountain in Japan. (high の最上級)","answer":"highest","accept":[],"hint":"high → higher → ?","explanation":"high の最上級は highest。短い形容詞は ~est をつけます。"},
+        {"id":"co05","type":"translate","prompt":"この問題はあの問題と同じくらい難しい。","answer":"This question is as difficult as that one.","accept":["This question is as difficult as that question.","This problem is as difficult as that one."],"hint":"同等比較: as ~ as ...","explanation":"「〜と同じくらい…」は「as + 形容詞 + as ~」で表します。"}
+      ]
+    },
+    {
+      "id": "passive", "name": "受動態",
+      "questions": [
+        {"id":"pa01","type":"translate","prompt":"この歌は多くの人に愛されています。","answer":"This song is loved by many people.","accept":[],"hint":"受動態: be動詞 + 過去分詞","explanation":"受動態は「主語 + be動詞 + 過去分詞 + by ~」。"},
+        {"id":"pa02","type":"translate","prompt":"この手紙は昨日書かれました。","answer":"This letter was written yesterday.","accept":[],"hint":"過去の受動態: was/were + 過去分詞","explanation":"過去の受動態は「was/were + 過去分詞」。write の過去分詞は written。"},
+        {"id":"pa03","type":"fill","prompt":"English ___ ___ in many countries. (speak を受動態にしてください)","answer":"is spoken","accept":[],"hint":"speak - spoke - spoken","explanation":"English は三人称単数なので is。speak の過去分詞は spoken。"},
+        {"id":"pa04","type":"translate","prompt":"その窓は誰に割られましたか？","answer":"Who was the window broken by?","accept":["By whom was the window broken?"],"hint":"疑問詞 + was + 主語 + 過去分詞 + by?","explanation":"「誰に〜されたか」は Who ~ by? で表します。"},
+        {"id":"pa05","type":"translate","prompt":"この部屋は毎日掃除されません。","answer":"This room is not cleaned every day.","accept":["This room isn't cleaned every day."],"hint":"受動態の否定: be動詞 + not + 過去分詞","explanation":"受動態の否定文は「主語 + be動詞 + not + 過去分詞」の形になります。"}
+      ]
+    },
+    {
+      "id": "infinitive_gerund", "name": "不定詞・動名詞",
+      "questions": [
+        {"id":"ig01","type":"translate","prompt":"私は医者になりたい。","answer":"I want to be a doctor.","accept":["I want to become a doctor."],"hint":"want to + 動詞の原形","explanation":"want to ~ は「〜したい」。to の後は動詞の原形が来ます。"},
+        {"id":"ig02","type":"translate","prompt":"彼は本を読むことが好きです。","answer":"He likes reading books.","accept":["He likes to read books."],"hint":"like + ~ing / like + to ~","explanation":"like の後は動名詞（~ing）でも不定詞（to ~）でも使えます。"},
+        {"id":"ig03","type":"translate","prompt":"何か飲み物をください。","answer":"Give me something to drink.","accept":["Please give me something to drink."],"hint":"something to ~ = 何か〜するもの","explanation":"「something + to + 動詞の原形」で「何か〜するもの」を表します。"},
+        {"id":"ig04","type":"fill","prompt":"I enjoy ___ music. (listen を正しい形にしてください)","answer":"listening to","accept":["listening"],"hint":"enjoy の後は動名詞（~ing）","explanation":"enjoy の後は動名詞（~ing）が来ます。不定詞は使えません。"},
+        {"id":"ig05","type":"translate","prompt":"私はあなたに会えてうれしいです。","answer":"I am glad to see you.","accept":["I'm glad to see you.","I am happy to see you.","I'm happy to see you."],"hint":"glad to ~ = 〜してうれしい","explanation":"「感情の形容詞 + to ~」で「〜して…だ」を表します。"}
+      ]
+    },
+    {
+      "id": "relative", "name": "関係代名詞",
+      "questions": [
+        {"id":"re01","type":"translate","prompt":"私には英語を話す友達がいます。","answer":"I have a friend who speaks English.","accept":["I have a friend that speaks English."],"hint":"who = 人を説明する関係代名詞","explanation":"関係代名詞 who は人を説明する時に使います。"},
+        {"id":"re02","type":"translate","prompt":"これは彼が作ったケーキです。","answer":"This is the cake which he made.","accept":["This is the cake that he made.","This is the cake he made."],"hint":"which/that = 物を説明する関係代名詞","explanation":"関係代名詞 which/that は物を説明する時に使います。"},
+        {"id":"re03","type":"fill","prompt":"The girl ___ is singing is my sister. (関係代名詞を入れてください)","answer":"who","accept":["that"],"hint":"人を説明 → who","explanation":"先行詞が人（The girl）で、主格なので who を使います。"},
+        {"id":"re04","type":"translate","prompt":"私が昨日買った本はおもしろかった。","answer":"The book which I bought yesterday was interesting.","accept":["The book that I bought yesterday was interesting.","The book I bought yesterday was interesting."],"hint":"先行詞が物 → which/that","explanation":"「私が昨日買った本」= The book which/that I bought yesterday。"},
+        {"id":"re05","type":"translate","prompt":"彼女は私が知っている中で一番親切な人です。","answer":"She is the kindest person that I know.","accept":["She is the kindest person I know."],"hint":"最上級の後は that がよく使われる","explanation":"先行詞に最上級がつく場合、関係代名詞は that がよく使われます。"}
+      ]
+    },
+    {
+      "id": "conjunction", "name": "接続詞",
+      "questions": [
+        {"id":"cn01","type":"translate","prompt":"雨が降っていたので、私は家にいました。","answer":"Because it was raining, I stayed home.","accept":["I stayed home because it was raining."],"hint":"because = なぜなら〜だから","explanation":"because は理由を表す接続詞。文頭でも文中でも使えます。"},
+        {"id":"cn02","type":"translate","prompt":"もし明日晴れたら、サッカーをしましょう。","answer":"If it is sunny tomorrow, let's play soccer.","accept":["If it's sunny tomorrow, let's play soccer.","Let's play soccer if it is sunny tomorrow."],"hint":"if = もし〜なら（未来のことでも現在形）","explanation":"if 節の中では未来のことでも現在形を使います。"},
+        {"id":"cn03","type":"translate","prompt":"彼が来る前に宿題を終わらせなさい。","answer":"Finish your homework before he comes.","accept":[],"hint":"before = 〜する前に","explanation":"before は「〜する前に」。時を表す接続詞の節では未来のことでも現在形を使います。"},
+        {"id":"cn04","type":"fill","prompt":"___ I was tired, I kept studying. (〜だけれども)","answer":"Although","accept":["Though","Even though"],"hint":"〜だけれども = although / though","explanation":"although/though は「〜だけれども」という逆接の接続詞です。"},
+        {"id":"cn05","type":"translate","prompt":"私は彼女が正しいと思います。","answer":"I think that she is right.","accept":["I think she is right.","I think that she's right.","I think she's right."],"hint":"think that ~ = 〜だと思う","explanation":"that は名詞節を作る接続詞。「〜と思う」= think (that) ~。that は省略可能です。"}
+      ]
+    }
+  ]
+};
+
+// State
+let state = loadState();
+let currentQ = null;
+let currentCat = null;
+let mode = 'random'; // 'random', 'category', 'review'
+let hintShown = false;
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('grammar-drill'));
+    if (s && s.version === 2) return s;
+  } catch(e) {}
+  return { version: 2, total: 0, correct: 0, streak: 0, maxStreak: 0, wrong: [], catStats: {} };
+}
+function saveState() { localStorage.setItem('grammar-drill', JSON.stringify(state)); }
+
+function normalize(s) {
+  return s.trim().toLowerCase().replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
+}
+
+function checkAnswer(input, q) {
+  const n = normalize(input);
+  if (n === normalize(q.answer)) return true;
+  for (const a of q.accept) {
+    if (n === normalize(a)) return true;
+  }
+  return false;
+}
+
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function getQuestion() {
+  if (mode === 'review') {
+    if (state.wrong.length === 0) return null;
+    const qid = pickRandom(state.wrong);
+    for (const cat of DATA.categories) {
+      for (const q of cat.questions) {
+        if (q.id === qid) { currentCat = cat; return q; }
+      }
+    }
+    return null;
+  }
+  if (mode === 'category' && currentCat) {
+    return pickRandom(currentCat.questions);
+  }
+  const cat = pickRandom(DATA.categories);
+  currentCat = cat;
+  return pickRandom(cat.questions);
+}
+
+function showQuestion() {
+  const q = getQuestion();
+  if (!q) {
+    document.getElementById('review-empty').style.display = 'block';
+    return;
+  }
+  currentQ = q;
+  hintShown = false;
+  document.getElementById('q-category').textContent = currentCat.name;
+  document.getElementById('q-type').textContent = q.type === 'translate' ? '英訳' : '穴埋め';
+  document.getElementById('q-prompt').textContent = q.prompt;
+  document.getElementById('answer-input').value = '';
+  document.getElementById('hint-area').innerHTML = '';
+  document.getElementById('result-area').innerHTML = '';
+  document.getElementById('btn-answer').style.display = 'flex';
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('answer-input').focus();
+}
+
+function showHint() {
+  if (!currentQ || hintShown) return;
+  hintShown = true;
+  document.getElementById('hint-area').innerHTML =
+    '<div class="hint-box">' + currentQ.hint + '</div>';
+}
+
+function submitAnswer() {
+  if (!currentQ) return;
+  const input = document.getElementById('answer-input').value.trim();
+  if (!input) return;
+
+  const correct = checkAnswer(input, currentQ);
+  state.total++;
+
+  if (correct) {
+    state.correct++;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    // Remove from wrong if present
+    state.wrong = state.wrong.filter(id => id !== currentQ.id);
+  } else {
+    state.streak = 0;
+    if (!state.wrong.includes(currentQ.id)) state.wrong.push(currentQ.id);
+  }
+
+  // Category stats
+  const cid = currentCat.id;
+  if (!state.catStats[cid]) state.catStats[cid] = { total: 0, correct: 0 };
+  state.catStats[cid].total++;
+  if (correct) state.catStats[cid].correct++;
+
+  saveState();
+  updateStats();
+
+  const resultArea = document.getElementById('result-area');
+  if (correct) {
+    resultArea.innerHTML = `
+      <div class="result result-correct">
+        <div class="result-icon">&#x2B50; 正解！</div>
+        <div class="result-explanation">${currentQ.explanation}</div>
+      </div>`;
+  } else {
+    resultArea.innerHTML = `
+      <div class="result result-wrong">
+        <div class="result-icon">&#x274C; 不正解</div>
+        <div class="result-answer">正解: ${currentQ.answer}</div>
+        <div class="result-explanation">${currentQ.explanation}</div>
+      </div>`;
+  }
+
+  document.getElementById('btn-answer').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'flex';
+}
+
+function nextQuestion() { showQuestion(); }
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = state.total;
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-rate').textContent =
+    state.total > 0 ? Math.round(state.correct / state.total * 100) + '%' : '--%';
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('review-count').textContent = state.wrong.length;
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.menu-btn')[['quiz','categories','review'].indexOf(name)].classList.add('active');
+
+  if (name === 'quiz') {
+    mode = 'random';
+    showQuestion();
+  } else if (name === 'categories') {
+    renderCategories();
+  } else if (name === 'review') {
+    mode = 'review';
+    if (state.wrong.length > 0) {
+      document.getElementById('review-empty').style.display = 'none';
+      // Switch to quiz screen with review mode
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-quiz').classList.add('active');
+      showQuestion();
+    }
+  }
+}
+
+function renderCategories() {
+  const grid = document.getElementById('category-grid');
+  grid.innerHTML = '';
+  DATA.categories.forEach(cat => {
+    const cs = state.catStats[cat.id];
+    const rate = cs && cs.total > 0 ? Math.round(cs.correct / cs.total * 100) + '%' : '--';
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn';
+    btn.innerHTML = `${cat.name}<div class="cat-score">${rate}</div>`;
+    btn.onclick = () => {
+      mode = 'category';
+      currentCat = cat;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-quiz').classList.add('active');
+      showQuestion();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// Enter key to submit
+document.getElementById('answer-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitAnswer();
+});
+
+// Init
+updateStats();
+showQuestion();
+</script>
+</body>
+</html>
